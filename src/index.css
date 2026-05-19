@@ -64,13 +64,13 @@
   }
 
   .outline-button {
-    @apply border border-white/30 hover:border-white/60 text-white font-bold px-8 py-4 rounded-full transition-all duration-300 flex items-center justify-center gap-2 bg-white/5 backdrop-blur-sm transform hover:scale-105 active:scale-95 cursor-pointer;
+    @apply border border-white/30 hover:border-gold-detail hover:shadow-[0_0_15px_rgba(255,215,0,0.3)] text-white hover:text-gold-detail font-bold px-8 py-4 rounded-full transition-all duration-300 flex items-center justify-center gap-2 bg-white/5 backdrop-blur-sm transform hover:scale-105 active:scale-95 cursor-pointer;
   }
 
   .glow-border {
     position: relative;
     border-radius: 20px;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.15);
     transition: all 0.3s ease;
   }
 
@@ -80,17 +80,25 @@
     inset: -2px;
     border-radius: 22px;
     padding: 2px;
-    background: linear-gradient(135deg, #28E08B 0%, #28E08B 30%, transparent 50%, transparent 70%, #28E08B 100%);
+    background: linear-gradient(135deg, #28E08B, #FFD700, #28E08B);
+    background-size: 200% 200%;
+    animation: borderRotate 4s linear infinite;
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
-    opacity: 0.3;
+    opacity: 0.6;
     transition: opacity 0.3s ease;
+  }
+  
+  @keyframes borderRotate {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
   }
 
   .glow-border:hover::before {
     opacity: 1;
-    filter: drop-shadow(0 0 8px #28E08B);
+    filter: drop-shadow(0 0 12px #28E08B);
   }
 
   .hide-scrollbar::-webkit-scrollbar {

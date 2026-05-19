@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useScroll, useTransform, useSpring, motion, AnimatePresence } from 'motion/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { 
   ChevronRight, 
   ChevronLeft,
   MapPin, 
   Phone, 
   Instagram, 
+  Facebook,
   CheckCircle2, 
   Plane, 
   Globe, 
@@ -27,6 +30,67 @@ import {
 
 const WHATSAPP_LINK = "https://wa.me/554899533100";
 
+gsap.registerPlugin(ScrollTrigger);
+
+const CustomCursor = () => {
+    const cursorRef = useRef<HTMLDivElement>(null);
+    const [isTouch, setIsTouch] = useState(false);
+
+    useEffect(() => {
+        const checkTouch = () => {
+            setIsTouch('ontouchstart' in window || navigator.maxTouchPoints > 0);
+        };
+        checkTouch();
+
+        if (isTouch) return;
+
+        const cursor = cursorRef.current;
+        if (!cursor) return;
+
+        let mouseX = 0;
+        let mouseY = 0;
+
+        const moveCursor = (e: MouseEvent) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        };
+
+        const updatePosition = () => {
+            if (cursor) {
+                cursor.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+            }
+            requestAnimationFrame(updatePosition);
+        };
+
+        const rafId = requestAnimationFrame(updatePosition);
+        window.addEventListener('mousemove', moveCursor);
+        return () => {
+            window.removeEventListener('mousemove', moveCursor);
+            cancelAnimationFrame(rafId);
+        };
+    }, [isTouch]);
+
+    if (isTouch) return null;
+
+    return (
+        <>
+            <div 
+                ref={cursorRef} 
+                className="fixed top-0 left-0 w-5 h-5 -ml-2.5 -mt-2.5 pointer-events-none z-[9999] bg-white rounded-full mix-blend-difference will-change-transform shadow-[0_0_10px_rgba(255,255,255,0.5)]"
+            />
+            <style>{`
+                body, a, button, input, select, textarea { cursor: none !important; }
+            `}</style>
+        </>
+    );
+};
+
+const SectionDivider = () => (
+    <div className="container mx-auto px-6">
+        <div className="w-full h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+    </div>
+);
+
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -43,21 +107,25 @@ const Header = () => {
     { name: 'Experiências', href: '#experiencias' },
     { name: 'Galeria', href: '#galeria' },
     { name: 'Depoimentos', href: '#depoimentos' },
-    { name: 'Sobre', href: '#sobre' },
     { name: 'Contato', href: '#contato' }
   ];
 
   return (
-    <header className={`fixed w-full z-50 transition-all duration-500 ${isScrolled ? 'bg-primary-dark/95 backdrop-blur-md py-3 shadow-2xl' : 'bg-transparent py-6'}`}>
-      <div className="container mx-auto px-6 grid grid-cols-3 items-center">
-        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="flex items-center gap-2">
-          <div className="text-xl md:text-2xl font-bold tracking-tighter text-white flex items-center gap-2">
-            <span className="font-extrabold uppercase">Manu Veiga</span>
-            <span className="text-gold-detail font-light text-sm tracking-[0.2em]">TRAVEL</span>
-          </div>
+    <header className={`fixed w-full z-50 transition-all duration-500 ${isScrolled ? 'bg-primary-dark/95 backdrop-blur-md py-3 shadow-2xl' : 'bg-transparent py-4 md:py-6'}`}>
+      <div className="container mx-auto px-6 h-full flex items-center justify-between">
+        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="flex items-center gap-2 shrink-0">
+          <a href="#inicio" className="flex items-center gap-3 group">
+            <div className="w-10 h-10 md:w-12 md:h-12 bg-white/10 rounded-2xl flex items-center justify-center transition-all duration-500 group-hover:bg-brand-green group-hover:rotate-12">
+              <Plane className="text-white w-5 h-5 md:w-6 md:h-6 -rotate-12 group-hover:rotate-0 transition-transform" />
+            </div>
+            <div className="flex flex-col">
+              <span className="text-lg md:text-2xl font-black text-white tracking-tighter uppercase leading-none">Manu Veiga</span>
+              <span className="text-[10px] md:text-[12px] font-bold text-white/50 tracking-[0.4em] uppercase leading-none mt-1 group-hover:text-brand-green transition-colors">Travel</span>
+            </div>
+          </a>
         </motion.div>
 
-        <nav className="hidden xl:flex items-center justify-center gap-10">
+        <nav className="hidden xl:flex items-center justify-center gap-8 px-4">
           {navItems.map((item, i) => (
             <motion.a 
               key={item.name} 
@@ -65,14 +133,14 @@ const Header = () => {
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
-              className="text-white hover:text-brand-green transition-colors font-bold uppercase tracking-[0.2em] text-[10px]"
+              className="text-white hover:text-gold-detail transition-colors font-bold uppercase tracking-[0.2em] text-[9px]"
             >
               {item.name}
             </motion.a>
           ))}
         </nav>
 
-        <div className="hidden xl:flex justify-end">
+        <div className="hidden xl:flex justify-end shrink-0">
           <motion.a 
             href={WHATSAPP_LINK}
             target="_blank"
@@ -85,7 +153,7 @@ const Header = () => {
           </motion.a>
         </div>
 
-        <div className="xl:hidden flex justify-end col-span-2">
+        <div className="xl:hidden flex justify-end">
           <button className="text-white" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
             {mobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
           </button>
@@ -102,7 +170,7 @@ const Header = () => {
           >
             <div className="flex flex-col p-6 gap-6 text-white text-sm">
               {navItems.map((item) => (
-                <a key={item.name} href={item.href} onClick={() => setMobileMenuOpen(false)} className="hover:text-brand-green">{item.name}</a>
+                <a key={item.name} href={item.href} onClick={() => setMobileMenuOpen(false)} className="hover:text-gold-detail">{item.name}</a>
               ))}
               <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className="green-button w-full">Planejar agora</a>
             </div>
@@ -123,71 +191,74 @@ const Hero = () => {
   };
 
   return (
-    <section id="inicio" className="relative min-h-screen pt-32 pb-20 overflow-hidden flex flex-col justify-center">
-      <div className="absolute inset-0 z-0">
-        <video 
-          autoPlay 
-          loop 
-          muted 
-          playsInline
-          className="w-full h-full object-cover"
-        >
-          <source src="https://japevuckvzjehuajbudw.supabase.co/storage/v1/object/public/meu%20Site/MANUhome.mp4" type="video/mp4" />
-        </video>
+    <section id="inicio" className="relative min-h-[85vh] md:h-[75vh] pt-24 md:pt-32 pb-24 md:pb-12 flex flex-col justify-center">
+      <div className="absolute inset-0 z-0 overflow-hidden">
+        <img 
+            src="https://japevuckvzjehuajbudw.supabase.co/storage/v1/object/public/meu%20Site/27db88.png"
+            className="w-full h-full object-cover object-[15%_20%] md:object-[0%_20%]"
+            alt="Manu Veiga background"
+            referrerPolicy="no-referrer"
+            loading="eager"
+            decoding="async"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-primary-dark via-primary-dark/50 to-transparent lg:bg-gradient-to-r lg:from-primary-dark lg:via-primary-dark/60 lg:to-transparent" />
       </div>
 
-      <div className="container mx-auto px-6 relative z-10 flex flex-col lg:flex-row items-center gap-16">
+      <div className="container mx-auto px-6 relative z-10 flex flex-col lg:flex-row items-center gap-12 md:gap-16">
         <motion.div 
           initial={{ opacity: 0, x: -50 }} 
           animate={{ opacity: 1, x: 0 }} 
           transition={{ duration: 1 }} 
-          className="lg:w-full text-center lg:text-left"
+          className="lg:w-full text-center lg:text-left mt-8 md:mt-0"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card mb-8">
-            <span className="text-[11px] font-bold uppercase tracking-widest text-[#6EC6FF]">Europa com quem entende</span>
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card mb-6 md:mb-8">
+            <span className="text-[10px] md:text-[11px] font-bold uppercase tracking-widest text-[#6EC6FF]">Europa com quem entende</span>
           </div>
-          <h1 className="text-5xl md:text-8xl font-black text-white mb-8 leading-[1.1] tracking-tight">
+          <h1 className="text-4xl md:text-6xl font-black text-white mb-6 md:mb-8 leading-[1.1] tracking-tight">
             Curta sua viagem <br />
             <span className="text-brand-green">sem problema.</span>
           </h1>
-          <p className="text-lg md:text-xl text-white/70 max-w-2xl mb-12 leading-relaxed mx-auto lg:mx-0">
-            Planejamento completo para você viver a Europa com segurança, conforto e experiências inesquecíveis.
+          <p className="text-sm md:text-lg text-white/70 max-w-2xl mb-8 md:mb-12 leading-relaxed mx-auto lg:mx-0">
+            Planejamento completo para você viver a Europa <br className="hidden md:block" />
+            com segurança, conforto e experiências inesquecíveis.
           </p>
 
-          <div className="flex flex-wrap justify-center lg:justify-start gap-5">
-            <button onClick={scrollToForm} className="green-button px-10 py-5 text-lg">
+          <div className="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 md:gap-5">
+            <button onClick={scrollToForm} className="green-button px-8 md:px-10 py-4 md:py-5 text-base md:text-lg w-full sm:w-auto">
               <MessageCircle size={22} className="mr-1" /> Quero minha cotação
             </button>
-            <button onClick={scrollToDestinos} className="outline-button px-10 py-5 text-lg">Ver destinos</button>
+            <button onClick={scrollToDestinos} className="outline-button px-8 md:px-10 py-4 md:py-5 text-base md:text-lg w-full sm:w-auto">Ver destinos</button>
           </div>
         </motion.div>
       </div>
 
-      {/* Benefits Bar */}
-      <div className="container mx-auto px-6 relative z-10 mt-24">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-2 rounded-[32px] glass-card">
-          {[
-            { icon: <Globe className="text-brand-green" />, title: "Especialista em Europa", desc: "Mais de 10 anos de experiência" },
-            { icon: <Users className="text-brand-green" />, title: "Atendimento Humanizado", desc: "Do planejamento ao retorno" },
-            { icon: <Clock className="text-brand-green" />, title: "Suporte 24/7", desc: "Antes, durante e depois da viagem" },
-            { icon: <MapPin className="text-brand-green" />, title: "Roteiros Personalizados", desc: "Feitos para o seu perfil" }
-          ].map((item, idx) => (
-            <motion.div 
-              key={idx} 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 + (idx * 0.1) }}
-              className="flex items-center gap-4 p-4 rounded-3xl hover:bg-white/5 transition-colors group"
-            >
-              <div className="w-12 h-12 rounded-2xl glass-card flex items-center justify-center shrink-0 group-hover:bg-brand-green group-hover:text-primary-dark transition-all">
-                {React.cloneElement(item.icon as React.ReactElement, { size: 24 })}
-              </div>
-              <div>
-                <h4 className="text-[13px] font-bold tracking-tight">{item.title}</h4>
-                <p className="text-[11px] text-white/40">{item.desc}</p>
-              </div>
-            </motion.div>
-          ))}
+      {/* Benefits Bar - Positioned centering between sections */}
+      <div className="absolute bottom-0 left-0 w-full translate-y-1/2 z-30">
+        <div className="container mx-auto px-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 p-2.5 rounded-[32px] glass-card shadow-2xl border border-white/10 backdrop-blur-3xl">
+            {[
+              { icon: <Globe className="text-brand-green" />, title: "Especialista em Europa", desc: "10+ anos de experiência" },
+              { icon: <Users className="text-brand-green" />, title: "Atendimento Humano", desc: "Suporte personalizado" },
+              { icon: <Clock className="text-brand-green" />, title: "Suporte 24/7", desc: "Sempre com você" },
+              { icon: <MapPin className="text-brand-green" />, title: "Personalizados", desc: "Feitos para o seu perfil" }
+            ].map((item, idx) => (
+              <motion.div 
+                key={idx} 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 + (idx * 0.1) }}
+                className="flex items-center gap-3 p-3 md:p-4 rounded-2xl md:rounded-3xl hover:bg-white/5 transition-colors group"
+              >
+                <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl md:rounded-2xl glass-card flex items-center justify-center shrink-0 group-hover:bg-brand-green group-hover:text-primary-dark transition-all">
+                  {React.cloneElement(item.icon as React.ReactElement, { size: 20 })}
+                </div>
+                <div className="min-w-0">
+                  <h4 className="text-[11px] md:text-[13px] font-bold tracking-tight truncate">{item.title}</h4>
+                  <p className="text-[9px] md:text-[11px] text-white/40 truncate">{item.desc}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -219,21 +290,21 @@ const Diferencial = () => {
   ];
 
   return (
-    <section id="experiencias" className="py-32 bg-primary-dark">
+    <section id="experiencias" className="py-24">
       <div className="container mx-auto px-6">
         <div className="text-center mb-20">
           <p className="text-brand-green uppercase tracking-[0.4em] text-[10px] font-bold mb-4">Por que viajar com a Manu?</p>
           <motion.h2 
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            className="text-3xl md:text-5xl font-black text-white"
+            className="text-2xl md:text-4xl font-black text-white"
           >
             Viajar bem não começa no aeroporto. <br />
             Começa com um <span className="text-brand-green">planejamento certo.</span>
           </motion.h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6">
           {cards.map((card, idx) => (
             <motion.div 
               key={idx} 
@@ -242,13 +313,13 @@ const Diferencial = () => {
               viewport={{ once: true }}
               transition={{ delay: idx * 0.1 }}
               whileHover={{ y: -10 }} 
-              className="p-10 glow-border text-center flex flex-col items-center group transition-all relative overflow-hidden"
+              className="p-8 md:p-10 glow-border bg-white/15 hover:bg-white text-white hover:text-brand-green transition-all duration-500 text-center flex flex-col items-center group relative overflow-hidden"
             >
-              <div className="w-16 h-16 rounded-3xl bg-brand-green/10 text-brand-green flex items-center justify-center mb-8 group-hover:scale-110 transition-transform relative z-10">
-                {React.cloneElement(card.icon as React.ReactElement, { size: 32 })}
+              <div className="w-12 h-12 md:w-16 md:h-16 rounded-3xl bg-brand-green/10 text-brand-green group-hover:bg-brand-green group-hover:text-white flex items-center justify-center mb-6 md:mb-8 group-hover:scale-110 transition-all duration-500 relative z-10">
+                {React.cloneElement(card.icon as React.ReactElement, { size: 28 })}
               </div>
-              <h3 className="text-lg font-extrabold mb-4 leading-tight relative z-10">{card.title}</h3>
-              <p className="text-white/40 text-xs leading-relaxed relative z-10">{card.desc}</p>
+              <h3 className="text-base md:text-lg font-extrabold mb-3 md:mb-4 leading-tight relative z-10 group-hover:text-brand-green transition-colors">{card.title}</h3>
+              <p className="text-white/70 group-hover:text-brand-green/80 text-[11px] md:text-xs leading-relaxed relative z-10 transition-colors">{card.desc}</p>
             </motion.div>
           ))}
         </div>
@@ -258,49 +329,81 @@ const Diferencial = () => {
 };
 
 const Destinos = () => {
+  const scrollRef = useRef<HTMLDivElement>(null);
   const items = [
-    { name: 'Londres', img: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?q=80&w=800', season: 'Mai - Set' },
-    { name: 'Paris', img: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?q=80&w=800', season: 'Abr - Jun' },
-    { name: 'Roma', img: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?q=80&w=800', season: 'Mar - Jun' },
-    { name: 'Portugal', img: 'https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?q=80&w=800', season: 'Abr - Out' },
-    { name: 'Espanha', img: 'https://images.unsplash.com/photo-1543783232-af9942f4a47d?q=80&w=800', season: 'Mar - Mai' },
-    { name: 'Suíça', img: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?q=80&w=800', season: 'Dez - Mar' },
+    { name: 'Londres', img: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=600&q=75', season: 'Mai - Set' },
+    { name: 'Paris', img: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=600&q=75', season: 'Abr - Jun' },
+    { name: 'Roma', img: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=600&q=75', season: 'Mar - Jun' },
+    { name: 'Portugal', img: 'https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?auto=format&fit=crop&w=600&q=75', season: 'Abr - Out' },
+    { name: 'Espanha', img: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=600&q=75', season: 'Mar - Mai' },
+    { name: 'Suíça', img: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=600&q=75', season: 'Dez - Mar' },
+    { name: 'Bruxelas', img: 'https://images.unsplash.com/photo-1563200789-290076a54f05?auto=format&fit=crop&w=600&q=75', season: 'Abr - Set' },
   ];
+
+  const scroll = (direction: 'left' | 'right') => {
+    if (scrollRef.current) {
+      const { scrollLeft, clientWidth } = scrollRef.current;
+      const scrollTo = direction === 'left' ? scrollLeft - clientWidth / 2 : scrollLeft + clientWidth / 2;
+      scrollRef.current.scrollTo({ left: scrollTo, behavior: 'smooth' });
+    }
+  };
 
   const handleDestinationClick = (name: string) => {
     const msg = `Olá, quero saber mais sobre o destino ${name}`;
-    window.open(`${WHATSAPP_LINK}&text=${encodeURIComponent(msg)}`, '_blank');
+    window.open(`${WHATSAPP_LINK}?text=${encodeURIComponent(msg)}`, '_blank');
   };
 
   return (
-    <section id="destinos" className="py-32 bg-primary-dark overflow-hidden">
+    <section id="destinos" className="py-24 overflow-hidden">
       <div className="container mx-auto px-6">
         <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
           <div>
             <p className="text-brand-green uppercase tracking-[0.4em] text-[10px] font-bold mb-2">Destinos em Destaque</p>
             <h2 className="text-4xl md:text-5xl font-black text-white">Escolha seu próximo destino <br /> e viva <span className="text-brand-green">momentos únicos.</span></h2>
           </div>
+          <div className="flex gap-4">
+            <button 
+              onClick={() => scroll('left')}
+              aria-label="Ver destinos anteriores"
+              className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center text-white hover:bg-brand-green hover:text-primary-dark hover:border-brand-green transition-all focus:outline-none focus:ring-2 focus:ring-brand-green"
+            >
+              <ChevronLeft size={24} />
+            </button>
+            <button 
+              onClick={() => scroll('right')}
+              aria-label="Ver próximos destinos"
+              className="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center text-white hover:bg-brand-green hover:text-primary-dark hover:border-brand-green transition-all focus:outline-none focus:ring-2 focus:ring-brand-green"
+            >
+              <ChevronRight size={24} />
+            </button>
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div 
+          ref={scrollRef}
+          className="flex gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-4"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        >
           {items.map((item, idx) => (
             <motion.div 
               key={idx} 
               whileHover={{ y: -5 }} 
-              className="aspect-[3/4] rounded-3xl overflow-hidden relative group"
+              className="min-w-[280px] md:min-w-[320px] aspect-[3/4] rounded-3xl overflow-hidden relative group snap-center"
             >
               <img 
                 src={item.img} 
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
                 alt={item.name}
+                loading="lazy"
+                decoding="async"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
-              <div className="absolute inset-0 p-4 flex flex-col justify-end">
-                <h3 className="text-lg font-extrabold text-white mb-1">{item.name}</h3>
-                <p className="text-white/50 text-[8px] uppercase tracking-widest mb-4">{item.season}</p>
+              <div className="absolute inset-0 p-6 flex flex-col justify-end">
+                <h3 className="text-2xl font-extrabold text-white mb-1">{item.name}</h3>
+                <p className="text-white/50 text-[10px] uppercase tracking-widest mb-6">{item.season}</p>
                 <button 
                   onClick={() => handleDestinationClick(item.name)}
-                  className="w-full bg-brand-green/20 border border-brand-green/40 backdrop-blur-md text-brand-green hover:bg-brand-green hover:text-primary-dark text-[9px] font-bold py-2.5 rounded-full transition-all flex items-center justify-center gap-2"
+                  className="w-full bg-brand-green border border-brand-green/20 text-primary-dark hover:bg-gold-detail hover:shadow-[0_0_20px_rgba(255,215,0,0.4)] text-[10px] font-black py-3.5 rounded-full transition-all flex items-center justify-center gap-2 uppercase tracking-widest"
                 >
                   Saber mais
                 </button>
@@ -309,6 +412,11 @@ const Destinos = () => {
           ))}
         </div>
       </div>
+      <style>{`
+        #destinos div::-webkit-scrollbar {
+          display: none;
+        }
+      `}</style>
     </section>
   );
 };
@@ -318,20 +426,20 @@ const Galeria = () => {
     const [isHovered, setIsHovered] = useState(false);
     
     const images = [
-        "https://images.unsplash.com/photo-1543783232-af9942f4a47d?q=80&w=800",
-        "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?q=80&w=800",
-        "https://images.unsplash.com/photo-1555881400-74d7acaacd8b?q=80&w=800",
-        "https://images.unsplash.com/photo-1552832230-c0197dd311b5?q=80&w=800",
-        "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?q=80&w=800",
-        "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?q=80&w=800",
-        "https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=800",
-        "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?q=80&w=800"
+        "https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=400&q=70",
+        "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=400&q=70",
+        "https://images.unsplash.com/photo-1555881400-74d7acaacd8b?auto=format&fit=crop&w=400&q=70",
+        "https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=400&q=70",
+        "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=400&q=70",
+        "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=400&q=70",
+        "https://images.unsplash.com/photo-1467269204594-9661b134dd2b?auto=format&fit=crop&w=400&q=70",
+        "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=400&q=70"
     ];
 
     const doubledImages = [...images, ...images];
 
     return (
-        <section id="galeria" className="py-32 bg-primary-dark overflow-hidden">
+        <section id="galeria" className="py-24 overflow-hidden">
             <div className="container mx-auto px-6 mb-16">
                 <div className="text-center">
                     <p className="text-brand-green uppercase tracking-[0.4em] text-[10px] font-bold mb-4">Galeria de Memórias</p>
@@ -342,8 +450,8 @@ const Galeria = () => {
             <div className="relative flex overflow-hidden">
                 <motion.div 
                     initial={{ x: "0%" }}
-                    animate={(isHovered || !!selectedImg) ? { x: "0%" } : { x: "-50%" }}
-                    transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+                    animate={isHovered ? { x: "0%" } : { x: "-50%" }}
+                    transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
                     className="flex gap-4 px-4 min-w-full"
                     onMouseEnter={() => setIsHovered(true)}
                     onMouseLeave={() => setIsHovered(false)}
@@ -352,9 +460,9 @@ const Galeria = () => {
                         <div 
                             key={i} 
                             onClick={() => setSelectedImg(img)}
-                            className="w-[200px] md:w-[300px] aspect-[3/4] rounded-3xl overflow-hidden glass-card cursor-zoom-in shrink-0 relative group"
+                            className="w-[180px] md:w-[300px] aspect-[4/5] rounded-3xl overflow-hidden glass-card cursor-zoom-in shrink-0 relative group"
                         >
-                            <img src={img} className="w-full h-full object-cover grayscale-[30%] group-hover:grayscale-0 transition-all duration-500" alt="Galeria" />
+                            <img src={img} className="w-full h-full object-cover grayscale-[30%] group-hover:grayscale-0 transition-all duration-500 pointer-events-none" alt="Galeria" loading="lazy" decoding="async" />
                         </div>
                     ))}
                 </motion.div>
@@ -374,13 +482,18 @@ const Galeria = () => {
                             animate={{ scale: 1, opacity: 1 }}
                             className="relative max-w-lg w-full border-4 border-brand-green shadow-[0_0_40px_rgba(40,224,139,0.5)] rounded-3xl overflow-hidden bg-primary-dark"
                         >
-                            <button className="absolute top-4 right-4 bg-primary-dark/80 text-white rounded-full p-2 hover:text-brand-green transition-colors z-30">
+                            <button 
+                                onClick={() => setSelectedImg(null)}
+                                aria-label="Fechar galeria"
+                                className="absolute top-4 right-4 bg-primary-dark/80 text-white rounded-full p-2 hover:text-brand-green transition-colors z-30"
+                            >
                                 <X size={24} />
                             </button>
                             <img 
-                                src={selectedImg} 
+                                src={selectedImg.replace('w=400&q=70', 'w=1200&q=85')} 
                                 className="w-full h-auto" 
                                 alt="Visualização" 
+                                decoding="async"
                             />
                         </motion.div>
                     </motion.div>
@@ -392,13 +505,15 @@ const Galeria = () => {
 
 const CTASection = () => {
     return (
-        <section className="relative h-[45vh] flex items-center justify-center overflow-hidden">
+        <section className="relative h-[30vh] flex items-center justify-center overflow-hidden">
             <div className="absolute inset-0 z-0">
                 <img 
                     src="https://japevuckvzjehuajbudw.supabase.co/storage/v1/object/public/meu%20Site/MANUlink.png" 
                     className="w-full h-full object-cover brightness-[0.5]" 
                     alt="Manu Veiga"
                     referrerPolicy="no-referrer"
+                    loading="lazy"
+                    decoding="async"
                 />
                 <div className="absolute inset-0 bg-primary-dark/60" />
             </div>
@@ -406,19 +521,19 @@ const CTASection = () => {
             <motion.div 
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                className="container mx-auto px-6 relative z-10 text-center max-w-4xl"
+                className="container mx-auto px-6 relative z-10 text-center max-w-4xl p-8 md:p-12"
             >
-                <h2 className="text-3xl md:text-6xl font-black mb-12 leading-[1.2]">
+                <h2 className="text-2xl md:text-4xl font-black mb-8 leading-[1.2]">
                     Viajar bem não começa no aeroporto. <br /> 
-                    Começa com um <span className="text-brand-green underline decoration-brand-green/30">planejamento certo.</span>
+                    Começa com um <span className="text-brand-green">planejamento certo.</span>
                 </h2>
                 <a 
                     href={WHATSAPP_LINK}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="green-button px-8 py-4 text-sm"
+                    className="green-button px-4 py-2 text-[10px] inline-flex"
                 >
-                    Falar com a Manu <MessageCircle size={18} />
+                    Falar com a Manu <MessageCircle size={12} className="ml-1" />
                 </a>
             </motion.div>
         </section>
@@ -426,45 +541,70 @@ const CTASection = () => {
 };
 
 const ComoFunciona = () => {
+    const containerRef = useRef(null);
+    const { scrollYProgress } = useScroll({
+        target: containerRef,
+        offset: ["start end", "end center"]
+    });
+    const pathLength = useSpring(scrollYProgress, {
+        stiffness: 40,
+        damping: 15,
+        restDelta: 0.001
+    });
+
     const steps = [
         { icon: <MessageCircle />, n: "01", title: "Você conta seu sonho", desc: "Me fale seus desejos, preferências e orçamento." },
-        { icon: <Compass />, n: "03", title: "A Manu monta o roteiro", desc: "Crio um roteiro exclusivo pensado nos mínimos detalhes." },
+        { icon: <Compass />, n: "02", title: "A Manu monta o roteiro", desc: "Crio um roteiro exclusivo pensado nos mínimos detalhes." },
         { icon: <Send />, n: "03", title: "Você recebe tudo organizado", desc: "Roteiro, suporte e orientação completa antes de embarcar." },
         { icon: <Globe />, n: "04", title: "Sua viagem inesquecível", desc: "Suporte total e acompanhamento durante sua jornada." }
     ];
 
+    // Calculate plane position and rotation based on pathLength
+    // M 125,50 Q 250,150 375,50 Q 500,-50 625,50 Q 750,150 875,50
+    // Simplified approximation for the plane movement along the wavy line
+    const planeX = useTransform(pathLength, [0, 1], ["12.5%", "87.5%"]);
+    const planeY = useTransform(pathLength, [0, 0.33, 0.66, 1], ["50px", "100px", "0px", "50px"]);
+    const planeRotate = useTransform(pathLength, [0, 0.33, 0.66, 1], [30, -30, 30, 0]);
+
     return (
-        <section className="py-32 relative overflow-hidden bg-primary-dark">
-            {/* Plane decoration on the left */}
-            <div className="absolute left-8 top-1/2 -translate-y-1/2 opacity-20 hidden lg:block">
-                <div className="flex flex-col items-center gap-4">
-                    <Plane size={32} className="text-white rotate-45" />
-                    <div className="w-px h-32 border-l border-dashed border-white/50" />
-                </div>
-            </div>
-
-            {/* Decorative dotted path with airplane */}
-            <div className="absolute top-[55%] left-0 w-full h-[3px] pointer-events-none hidden md:block opacity-30 px-20">
-                <div className="relative w-full h-full">
-                    <div className="dotted-path gold-glow" />
-                    <motion.div 
-                        initial={{ left: "-5%" }}
-                        animate={{ left: "105%" }}
-                        transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-                        className="absolute top-1/2 -translate-y-1/2 -mt-[1px]"
-                    >
-                        <Plane size={24} className="text-white rotate-90 drop-shadow-[0_0_10px_rgba(255,255,255,0.5)]" />
-                    </motion.div>
-                </div>
-            </div>
-
+        <section ref={containerRef} className="py-32 relative overflow-hidden">
             <div className="container mx-auto px-6 relative z-10">
-                <div className="text-center mb-20">
+                <div className="text-center mb-24">
                     <p className="text-brand-green uppercase tracking-[0.4em] text-[10px] font-bold mb-4">Como Funciona</p>
                     <h2 className="text-4xl font-black">Do seu sonho à sua melhor viagem.</h2>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-12 relative">
+                    {/* Connecting line for steps */}
+                    <div className="absolute top-[32px] left-0 w-full hidden md:block opacity-30 z-0 pointer-events-none">
+                        <svg width="100%" height="150" viewBox="0 0 1000 150" preserveAspectRatio="none" className="overflow-visible translate-y-[-20px]">
+                            <motion.path 
+                                d="M 125,50 Q 250,150 375,50 Q 500,-50 625,50 Q 750,150 875,50" 
+                                fill="none" 
+                                stroke="#28E08B" 
+                                strokeWidth="3" 
+                                strokeDasharray="12,12"
+                                style={{ pathLength }}
+                            />
+                        </svg>
+                        
+                        {/* Flying Plane Icon on the line */}
+                        <motion.div 
+                            style={{ 
+                                left: planeX, 
+                                top: planeY,
+                                rotate: planeRotate,
+                                x: "-50%",
+                                y: "-50%"
+                            }}
+                            className="absolute z-20 text-brand-green drop-shadow-[0_0_10px_rgba(40,224,139,0.5)]"
+                        >
+                            <Plane size={24} fill="currentColor" className="rotate-90" />
+                        </motion.div>
+                    </div>
+
+                    <div className="absolute left-1/2 top-[60px] bottom-4 w-px border-l-2 border-dashed border-brand-green/30 md:hidden -translate-x-1/2 z-0" />
+
                     {steps.map((s, idx) => (
                         <motion.div
                             key={idx}
@@ -474,20 +614,20 @@ const ComoFunciona = () => {
                             transition={{ delay: idx * 0.1 }}
                             className="relative z-10 flex flex-col items-center text-center group"
                         >
-                            <div className="w-16 h-16 rounded-full bg-[#001A41] border-2 border-gold-detail/50 flex items-center justify-center mb-8 shadow-[0_0_20px_rgba(255,215,0,0.2)] group-hover:scale-110 group-hover:border-gold-detail transition-all duration-300">
+                            <div className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-[#001A41] border-2 border-gold-detail/50 flex items-center justify-center mb-6 md:mb-8 shadow-[0_0_20px_rgba(255,215,0,0.2)] group-hover:scale-110 group-hover:border-gold-detail transition-all duration-300">
                                 <div className="gold-text gold-glow scale-110">
-                                    {React.cloneElement(s.icon as React.ReactElement, { size: 28 })}
+                                    {React.cloneElement(s.icon as React.ReactElement, { size: 24 })}
                                 </div>
                             </div>
-                            <div className="flex items-center justify-center gap-3 mb-4 px-4 w-full">
-                                <div className="w-10 h-10 rounded-full bg-[#001A41] border-2 border-gold-detail flex items-center justify-center text-[14px] font-black shadow-lg shrink-0 transition-transform group-hover:scale-110">
+                            <div className="flex items-center justify-center gap-2 md:gap-3 mb-3 md:mb-4 px-4 w-full">
+                                <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-[#001A41] border-2 border-gold-detail flex items-center justify-center text-[12px] md:text-[14px] font-black shadow-lg shrink-0 transition-transform group-hover:scale-110">
                                     <span className="gold-text">
                                         {s.n}
                                     </span>
                                 </div>
-                                <h4 className="text-lg font-bold leading-tight text-left group-hover:text-gold-detail transition-colors">{s.title}</h4>
+                                <h4 className="text-lg font-bold leading-tight text-center md:text-left group-hover:text-gold-detail transition-colors">{s.title}</h4>
                             </div>
-                            <p className="text-white/40 text-[11px] leading-relaxed max-w-[200px] ml-13 text-left">{s.desc}</p>
+                            <p className="text-white/40 text-[11px] leading-relaxed max-w-[240px] md:max-w-[200px] md:ml-12 text-center md:text-left">{s.desc}</p>
                         </motion.div>
                     ))}
                 </div>
@@ -505,7 +645,7 @@ const Testimonials = () => {
     ];
 
     return (
-        <section id="depoimentos" className="py-32 bg-primary-dark">
+        <section id="depoimentos" className="py-24">
             <div className="container mx-auto px-6">
                 <div className="mb-20 text-center md:text-left">
                     <p className="text-brand-green uppercase tracking-[0.4em] text-[10px] font-bold mb-4">Depoimentos</p>
@@ -535,7 +675,7 @@ const Testimonials = () => {
                             </div>
                             <div className="flex items-center gap-4">
                                 <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-brand-green">
-                                    <img src={r.img} className="w-full h-full object-cover" alt={r.name} />
+                                    <img src={r.img} className="w-full h-full object-cover" alt={r.name} loading="lazy" decoding="async" />
                                 </div>
                                 <div>
                                     <h4 className="text-sm font-bold text-[#1E3A8A] uppercase tracking-tight">{r.name}</h4>
@@ -557,51 +697,30 @@ const FormSection = () => {
         destino: '',
         data: '',
         pessoas: '',
-        tipo: 'Casal'
+        tipo: 'Lazer'
     });
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        const msg = `Olá, meu nome é ${formData.nome}, quero uma viagem para ${formData.destino}.\n\nDetalhes:\nWhatsApp: ${formData.whatsapp}\nData: ${formData.data}\nPessoas: ${formData.pessoas}\nTipo: ${formData.tipo}`;
-        window.open(`${WHATSAPP_LINK}&text=${encodeURIComponent(msg)}`, '_blank');
+        const msg = `Olá, meu nome é ${formData.nome}, quero uma viagem para ${formData.destino}.\n\nDetalhes:\nWhatsApp: ${formData.whatsapp}\nData: ${formData.data}\nQuantidade de Pessoas: ${formData.pessoas}\nTipo de Viagem: ${formData.tipo}`;
+        window.open(`${WHATSAPP_LINK}?text=${encodeURIComponent(msg)}`, '_blank');
     };
 
     return (
-        <section id="contato" className="py-32 bg-primary-dark">
+        <section id="contato" className="py-24 scroll-mt-20">
             <div className="container mx-auto px-6">
-                <div className="p-12 lg:p-24 rounded-[60px] glass-card flex flex-col xl:flex-row gap-20 relative overflow-hidden">
+                <div className="p-6 md:p-12 lg:p-24 rounded-[40px] md:rounded-[60px] glass-card flex flex-col xl:flex-row gap-10 md:gap-20 relative overflow-hidden">
                     <div className="absolute top-0 right-0 w-96 h-96 bg-brand-green/5 blur-[120px] -mr-48 -mt-48 rounded-full" />
                     
-                    <div className="xl:flex-1 relative z-10">
+                    <div className="xl:flex-1 relative z-10 text-center xl:text-left">
                         <p className="text-brand-green uppercase tracking-[0.4em] text-[10px] font-bold mb-4">Cotação Personalizada</p>
-                        <h2 className="text-5xl md:text-7xl font-black mb-10 leading-tight">Pronta para viver sua próxima <span className="text-brand-green underline decoration-brand-green/20">viagem?</span></h2>
-                        <p className="text-white/50 text-lg mb-12 font-light">Preencha os dados e receba sua cotação personalizada diretamente no WhatsApp.</p>
-                        
-                        <div className="flex flex-row flex-wrap gap-8 items-center">
-                             <div className="flex items-center gap-3 group">
-                                 <div className="w-10 h-10 rounded-full bg-brand-green/10 flex items-center justify-center text-brand-green group-hover:bg-brand-green group-hover:text-primary-dark transition-all">
-                                     <MessageCircle size={18} />
-                                 </div>
-                                 <span className="text-white/60 text-[11px] font-bold uppercase tracking-widest leading-none">Cotação WhatsApp</span>
-                             </div>
-                             <div className="flex items-center gap-3 group">
-                                 <div className="w-10 h-10 rounded-full bg-brand-green/10 flex items-center justify-center text-brand-green group-hover:bg-brand-green group-hover:text-primary-dark transition-all">
-                                     <Calendar size={18} />
-                                 </div>
-                                 <span className="text-white/60 text-[11px] font-bold uppercase tracking-widest leading-none">Planejamento</span>
-                             </div>
-                             <div className="flex items-center gap-3 group">
-                                 <div className="w-10 h-10 rounded-full bg-brand-green/10 flex items-center justify-center text-brand-green group-hover:bg-brand-green group-hover:text-primary-dark transition-all">
-                                     <ShieldCheck size={18} />
-                                 </div>
-                                 <span className="text-white/60 text-[11px] font-bold uppercase tracking-widest leading-none">Segurança</span>
-                             </div>
-                        </div>
+                        <h2 className="text-3xl md:text-5xl lg:text-6xl font-black mb-6 md:mb-12 leading-[1.1] tracking-tight">Pronta para viver sua <br className="hidden md:block" /> <span className="text-brand-green">próxima viagem?</span></h2>
+                        <p className="text-white/50 text-sm md:text-lg mb-8 md:mb-12 font-light max-w-md mx-auto xl:mx-0">Preencha os dados e receba sua cotação personalizada diretamente no WhatsApp.</p>
                     </div>
 
                     <div className="xl:flex-1 relative z-10">
-                        <form className="space-y-6" onSubmit={handleSubmit}>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-brand-green">
+                        <form className="space-y-4 md:space-y-6" onSubmit={handleSubmit}>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 text-brand-green">
                                 <div className="space-y-2">
                                     <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4 flex items-center gap-2">
                                         <Users size={12} className="text-brand-green" /> Nome Completo
@@ -611,7 +730,7 @@ const FormSection = () => {
                                         value={formData.nome}
                                         onChange={e => setFormData({...formData, nome: e.target.value})}
                                         type="text" 
-                                        className="w-full bg-white/5 border border-white/10 rounded-3xl px-8 py-5 text-sm text-white outline-none focus:border-brand-green transition-all" 
+                                        className="w-full bg-white/5 border border-white/10 rounded-2xl md:rounded-3xl px-6 md:px-8 py-4 md:py-5 text-sm text-white outline-none focus:border-brand-green transition-all" 
                                         placeholder="Seu nome" 
                                     />
                                 </div>
@@ -624,13 +743,13 @@ const FormSection = () => {
                                         value={formData.whatsapp}
                                         onChange={e => setFormData({...formData, whatsapp: e.target.value})}
                                         type="text" 
-                                        className="w-full bg-white/5 border border-white/10 rounded-3xl px-8 py-5 text-sm text-white outline-none focus:border-brand-green transition-all" 
+                                        className="w-full bg-white/5 border border-white/10 rounded-2xl md:rounded-3xl px-6 md:px-8 py-4 md:py-5 text-sm text-white outline-none focus:border-brand-green transition-all" 
                                         placeholder="(00) 00000-0000" 
                                     />
                                 </div>
                             </div>
                             
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                                 <div className="space-y-2">
                                     <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4 flex items-center gap-2">
                                         <MapPin size={12} className="text-brand-green" /> Destino Desejado
@@ -640,7 +759,7 @@ const FormSection = () => {
                                         value={formData.destino}
                                         onChange={e => setFormData({...formData, destino: e.target.value})}
                                         type="text" 
-                                        className="w-full bg-white/5 border border-white/10 rounded-3xl px-8 py-5 text-sm text-white outline-none focus:border-brand-green transition-all" 
+                                        className="w-full bg-white/5 border border-white/10 rounded-2xl md:rounded-3xl px-6 md:px-8 py-4 md:py-5 text-sm text-white outline-none focus:border-brand-green transition-all" 
                                         placeholder="Ex: Itália Clássica" 
                                     />
                                 </div>
@@ -653,13 +772,45 @@ const FormSection = () => {
                                         value={formData.data}
                                         onChange={e => setFormData({...formData, data: e.target.value})}
                                         type="text" 
-                                        className="w-full bg-white/5 border border-white/10 rounded-3xl px-8 py-5 text-sm text-white outline-none focus:border-brand-green transition-all" 
+                                        className="w-full bg-white/5 border border-white/10 rounded-2xl md:rounded-3xl px-6 md:px-8 py-4 md:py-5 text-sm text-white outline-none focus:border-brand-green transition-all" 
                                         placeholder="Ex: Outubro/2024" 
                                     />
                                 </div>
                             </div>
 
-                            <button type="submit" className="green-button w-full py-6 text-base tracking-[0.2em] uppercase mt-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4 flex items-center gap-2">
+                                        <Users size={12} className="text-brand-green" /> Quantas Pessoas
+                                    </label>
+                                    <input 
+                                        required
+                                        value={formData.pessoas}
+                                        onChange={e => setFormData({...formData, pessoas: e.target.value})}
+                                        type="text" 
+                                        className="w-full bg-white/5 border border-white/10 rounded-2xl md:rounded-3xl px-6 md:px-8 py-4 md:py-5 text-sm text-white outline-none focus:border-brand-green transition-all" 
+                                        placeholder="Ex: 2 adultos" 
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-[10px] font-bold uppercase tracking-widest text-white/40 ml-4 flex items-center gap-2">
+                                        <Compass size={12} className="text-brand-green" /> Tipo de Viagem
+                                    </label>
+                                    <select 
+                                        value={formData.tipo}
+                                        onChange={e => setFormData({...formData, tipo: e.target.value})}
+                                        className="w-full bg-white/5 border border-white/10 rounded-2xl md:rounded-3xl px-6 md:px-8 py-4 md:py-5 text-sm text-white outline-none focus:border-brand-green transition-all appearance-none"
+                                    >
+                                        <option value="Lazer" className="bg-primary-dark">Lazer</option>
+                                        <option value="Casal" className="bg-primary-dark">Casal</option>
+                                        <option value="Família" className="bg-primary-dark">Família</option>
+                                        <option value="Eventos" className="bg-primary-dark">Eventos</option>
+                                        <option value="Luxo" className="bg-primary-dark">Luxo</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button type="submit" className="green-button w-full py-5 md:py-6 text-sm md:text-base tracking-[0.2em] uppercase mt-4">
                                 Receber minha cotação <Send size={20} className="ml-1" />
                             </button>
                         </form>
@@ -667,145 +818,66 @@ const FormSection = () => {
                 </div>
             </div>
             
-            {/* Green band divider */}
-            <div className="h-12 w-full bg-brand-green mt-32 relative overflow-hidden">
+            {/* Green band divider with floating items */}
+            <div className="h-24 md:h-20 w-full bg-brand-green mt-24 md:mt-32 relative overflow-hidden flex items-center justify-center md:justify-between px-6 md:px-12 shadow-[0_0_40px_rgba(40,224,139,0.3)]">
                 <motion.div 
                     animate={{ x: [-1000, 1000] }}
                     transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
                     className="absolute inset-0 bg-white/20 blur-xl w-32"
                 />
+                
+                <div className="relative z-10 text-primary-dark font-black uppercase tracking-tighter text-[10px] md:text-sm hidden md:block italic">
+                    sua viagem sem dor de cabeça
+                </div>
+
+                <div className="flex items-center gap-8 md:gap-12 relative z-10">
+                    <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className="p-2.5 bg-primary-dark/10 rounded-full hover:bg-primary-dark hover:text-brand-green transition-all transform hover:scale-125">
+                        <MessageCircle size={24} strokeWidth={2.5} className="text-primary-dark hover:text-inherit" />
+                    </a>
+                    <a href="https://www.instagram.com/manuveigatravel" target="_blank" rel="noopener noreferrer" className="p-2.5 bg-primary-dark/10 rounded-full hover:bg-primary-dark hover:text-brand-green transition-all transform hover:scale-125">
+                        <Instagram size={24} strokeWidth={2.5} className="text-primary-dark hover:text-inherit" />
+                    </a>
+                    <a href="#" className="p-2.5 bg-primary-dark/10 rounded-full hover:bg-primary-dark hover:text-brand-green transition-all transform hover:scale-125">
+                        <Facebook size={24} strokeWidth={2.5} className="text-primary-dark hover:text-inherit" />
+                    </a>
+                </div>
+
+                <div className="relative z-10 text-primary-dark font-black uppercase tracking-tighter text-sm hidden md:block">
+                    Manu Veiga Travel
+                </div>
             </div>
         </section>
     );
 };
 
 const Footer = () => {
-    const navItems = [
-        { name: 'Início', href: '#inicio' },
-        { name: 'Destinos', href: '#destinos' },
-        { name: 'Experiências', href: '#experiencias' },
-        { name: 'Galeria', href: '#galeria' },
-        { name: 'Depoimentos', href: '#depoimentos' },
-        { name: 'Sobre', href: '#sobre' },
-        { name: 'Contato', href: '#contato' }
-    ];
-
     return (
-        <footer className="bg-primary-dark pt-32 pb-16 border-t border-white/5">
-            <div className="container mx-auto px-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 mb-24">
-                    <div className="lg:col-span-1">
-                        <div className="text-xl font-black mb-8 tracking-tighter">MANU VEIGA <span className="text-gold-detail">TRAVEL</span></div>
-                        <p className="text-white/40 text-sm leading-relaxed max-w-xs mb-10 font-light">
-                            Especialista em criar roteiros de luxo e experiências autênticas pelo continente europeu.
-                        </p>
-                        <div className="flex gap-4">
-                            <a href="#" className="w-12 h-12 rounded-2xl glass-card flex items-center justify-center hover:bg-brand-green hover:text-primary-dark transition-all">
-                                <Instagram size={20} />
-                            </a>
-                            <a href="#" className="w-12 h-12 rounded-2xl glass-card flex items-center justify-center hover:bg-brand-green hover:text-primary-dark transition-all">
-                                <Phone size={20} />
-                            </a>
-                        </div>
-                    </div>
-                    
-                    <div>
-                        <h5 className="font-bold mb-8 text-[10px] uppercase tracking-widest text-[#6EC6FF]">Mapa do Site</h5>
-                        <ul className="grid grid-cols-1 gap-4 text-xs text-white/40 font-medium">
-                            {navItems.map(item => (
-                                <li key={item.name}><a href={item.href} className="hover:text-brand-green transition-colors">{item.name}</a></li>
-                            ))}
-                        </ul>
-                    </div>
-
-                    <div>
-                        <h5 className="font-bold mb-8 text-[10px] uppercase tracking-widest text-[#6EC6FF]">Contato</h5>
-                        <ul className="space-y-6 text-xs text-white/40 font-light">
-                            <li className="flex items-start gap-4">
-                                <MapPin size={18} className="text-gold-detail shrink-0" />
-                                <span>Atendimento Digital Global <br/> Sede em Florianópolis, SC</span>
-                            </li>
-                            <li className="flex items-center gap-4">
-                                <MessageCircle size={18} className="text-brand-green shrink-0" />
-                                <span>+55 (48) 99533-100</span>
-                            </li>
-                            <li className="flex items-center gap-4 italic opacity-100">
-                                <span className="text-white/80">"Curta sua viagem sem problema."</span>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div>
-                        <h3 className="font-bold mb-8 text-[10px] uppercase tracking-widest text-[#6EC6FF]">Novidades</h3>
-                        <p className="text-white/30 text-[10px] leading-relaxed mb-6">Receba dicas exclusivas de viagem Europa diretamente no seu e-mail.</p>
-                        <div className="relative">
-                            <input type="email" placeholder="Seu melhor e-mail" className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-xs outline-none focus:border-brand-green" />
-                            <Send size={16} className="absolute right-6 top-1/2 -translate-y-1/2 text-white/20" />
-                        </div>
-                    </div>
-                </div>
-
-                <div className="pt-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6 text-[9px] text-white/20 uppercase tracking-[0.3em] font-bold">
-                    <p>© 2024 Manu Veiga Travel. Todos os direitos reservados.</p>
-                    <div className="flex gap-10">
-                        <a href="#" className="hover:text-white transition-colors">Termos de Uso</a>
-                        <a href="#" className="hover:text-white transition-colors">Privacidade</a>
-                    </div>
-                </div>
-            </div>
+        <footer className="h-0 opacity-0 pointer-events-none overflow-hidden">
+            {/* Removed space as requested */}
         </footer>
-    );
-};
-
-const TrailEffect = () => {
-    const { scrollYProgress } = useScroll();
-    const x1 = useTransform(scrollYProgress, [0, 1], ["-20vw", "120vw"]);
-    const x2 = useTransform(scrollYProgress, [0, 1], ["-40vw", "100vw"]);
-    const x3 = useTransform(scrollYProgress, [0.2, 0.8], ["-30vw", "110vw"]);
-
-    return (
-        <div className="fixed inset-0 pointer-events-none z-10 overflow-hidden">
-            <motion.div style={{ x: x1, y: "20vh" }} className="absolute h-[3px] w-[800px] bg-gradient-to-r from-transparent via-white/60 to-transparent rotate-[-15deg] blur-[1px] shadow-[0_0_20px_rgba(255,255,255,0.6)]" />
-            <motion.div style={{ x: x2, y: "50vh" }} className="absolute h-[3px] w-[600px] bg-gradient-to-r from-transparent via-white/50 to-transparent rotate-[10deg] blur-[1px] shadow-[0_0_20px_rgba(255,255,255,0.4)]" />
-            <motion.div style={{ x: x3, y: "80vh" }} className="absolute h-[3px] w-[1000px] bg-gradient-to-r from-transparent via-white/60 to-transparent rotate-[-5deg] blur-[1px] shadow-[0_0_20px_rgba(255,255,255,0.6)]" />
-            
-            {/* Animated slow floating trails too */}
-            {[...Array(5)].map((_, i) => (
-                <motion.div
-                    key={i}
-                    initial={{ x: "-30vw", y: (20 * i + 5) + "vh", opacity: 0 }}
-                    animate={{ 
-                        x: "130vw", 
-                        opacity: [0, 0.4, 0] 
-                    }}
-                    transition={{ 
-                        duration: 10 + i * 4, 
-                        repeat: Infinity, 
-                        delay: i * 5,
-                        ease: "linear"
-                    }}
-                    className="absolute h-[2px] w-[600px] bg-gradient-to-r from-transparent via-white/40 to-transparent rotate-[-12deg] border-t border-dashed border-white/30"
-                />
-            ))}
-        </div>
     );
 };
 
 export default function App() {
   return (
-    <div className="font-sans text-white selection:bg-brand-green selection:text-primary-dark relative">
-      <TrailEffect />
+    <div className="font-sans text-white selection:bg-brand-green selection:text-primary-dark relative bg-primary-dark cursor-none">
+      <CustomCursor />
       <Header />
       <main className="relative z-10">
         <Hero />
+        <SectionDivider />
         <Diferencial />
+        <SectionDivider />
         <Destinos />
-        
+        <SectionDivider />
         <CTASection />
-        
-        <Galeria />
+        <SectionDivider />
         <ComoFunciona />
+        <SectionDivider />
+        <Galeria />
+        <SectionDivider />
         <Testimonials />
+        <SectionDivider />
         <FormSection />
       </main>
       <Footer />
