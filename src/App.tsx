@@ -194,7 +194,7 @@ const Hero = () => {
     <section id="inicio" className="relative min-h-[85vh] md:h-[75vh] pt-24 md:pt-32 pb-24 md:pb-12 flex flex-col justify-center">
       <div className="absolute inset-0 z-0 overflow-hidden">
         <img 
-            src="https://japevuckvzjehuajbudw.supabase.co/storage/v1/object/public/meu%20Site/27db88.png"
+            src="https://japevuckvzjehuajbudw.supabase.co/storage/v1/object/public/meu%20Site/MANUCERTOHOME.jpeg"
             className="w-full h-full object-cover object-[15%_20%] md:object-[0%_20%]"
             alt="Manu Veiga background"
             referrerPolicy="no-referrer"
@@ -337,7 +337,7 @@ const Destinos = () => {
     { name: 'Portugal', img: 'https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?auto=format&fit=crop&w=600&q=75', season: 'Abr - Out' },
     { name: 'Espanha', img: 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?auto=format&fit=crop&w=600&q=75', season: 'Mar - Mai' },
     { name: 'Suíça', img: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=600&q=75', season: 'Dez - Mar' },
-    { name: 'Bruxelas', img: 'https://images.unsplash.com/photo-1563200789-290076a54f05?auto=format&fit=crop&w=600&q=75', season: 'Abr - Set' },
+    { name: 'Bruxelas', img: 'https://images.unsplash.com/photo-1517736996303-4eec4a66bb17?auto=format&fit=crop&w=600&q=75', season: 'Abr - Set' },
   ];
 
   const scroll = (direction: 'left' | 'right') => {
@@ -858,10 +858,66 @@ const Footer = () => {
     );
 };
 
+const GlobalFlightPath = () => {
+    const { scrollYProgress } = useScroll();
+    
+    // Smooth the scroll progress for the plane movement
+    const smoothProgress = useSpring(scrollYProgress, {
+        stiffness: 30,
+        damping: 15,
+        restDelta: 0.001
+    });
+
+    // Define the path points for the plane transformation
+    // This is an approximation of the SVG path below
+    const planeX = useTransform(smoothProgress, 
+        [0, 0.2, 0.4, 0.6, 0.8, 1], 
+        ["85%", "15%", "85%", "15%", "85%", "50%"]
+    );
+    
+    const planeRotate = useTransform(smoothProgress,
+        [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
+        [150, 180, 210, 180, 150, 180, 210, 180, 150, 180, 180]
+    );
+
+    return (
+        <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+            <svg 
+                className="w-full h-full opacity-10" 
+                viewBox="0 0 100 1000" 
+                preserveAspectRatio="none"
+            >
+                <motion.path
+                    d="M 85,0 Q 15,200 85,400 T 15,800 T 50,1000"
+                    fill="none"
+                    stroke="white"
+                    strokeWidth="0.2"
+                    strokeDasharray="1,2"
+                    style={{ pathLength: scrollYProgress }}
+                />
+            </svg>
+            
+            <motion.div
+                style={{ 
+                    top: useTransform(smoothProgress, [0, 1], ["0%", "100%"]), 
+                    left: planeX, 
+                    rotate: planeRotate,
+                    x: "-50%",
+                    y: "-50%"
+                }}
+                className="fixed z-0 text-white opacity-40 drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]"
+            >
+                <Plane size={24} fill="currentColor" />
+            </motion.div>
+        </div>
+    );
+};
+
 export default function App() {
   return (
     <div className="font-sans text-white selection:bg-brand-green selection:text-primary-dark relative bg-primary-dark cursor-none">
       <CustomCursor />
+      <GlobalFlightPath />
       <Header />
       <main className="relative z-10">
         <Hero />
